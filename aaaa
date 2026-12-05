@@ -1333,7 +1333,7 @@ function UI:_BuildWindow(Config, startup)
         TabOrder = {},
         SearchIndex = {},
     }
-    Window.ContentInset = UserInputService.TouchEnabled and 0 or Window.SideBarWidth
+    Window.ContentInset = 0
     Window.IslandOpen = true
     function Window:Translate(text) return VexUI:TranslateText(text) end
     function Window:GetIcon(name)
@@ -3034,23 +3034,20 @@ function UI:_BuildWindow(Config, startup)
         ThemeID = {BackgroundColor3 = "SideBar"},
     }, {VexUI:Create("UICorner", {CornerRadius = UDim.new(0, 16)})})
 
-    local tabPicker
-    if UserInputService.TouchEnabled then
-        TabFrame.Visible = false
-        tabPicker = VexUI:Create("TextButton", {
-            Parent = TitleLabel, Size = UDim2.fromScale(1, 1),
-            BackgroundTransparency = 1, TextTransparency = 0,
-            Text = "Tabs ▾", TextSize = 16, TextTruncate = Enum.TextTruncate.AtEnd,
-            ZIndex = TitleLabel.ZIndex + 2, ThemeID = {TextColor3 = "Text"},
-        })
-        TitleLabel.TextTransparency = 1
-        tabPicker.Activated:Connect(function()
-            TabFrame.Visible = not TabFrame.Visible
-            if Window.ActiveElementFrame then
-                Window.ActiveElementFrame.Visible = not TabFrame.Visible
-            end
-        end)
-    end
+    TabFrame.Visible = false
+    local tabPicker = VexUI:Create("TextButton", {
+        Parent = TitleLabel, Size = UDim2.fromScale(1, 1),
+        BackgroundTransparency = 1, TextTransparency = 0,
+        Text = "Tabs ▾", TextSize = 16, TextTruncate = Enum.TextTruncate.AtEnd,
+        ZIndex = TitleLabel.ZIndex + 2, ThemeID = {TextColor3 = "Text"},
+    })
+    TitleLabel.TextTransparency = 1
+    tabPicker.Activated:Connect(function()
+        TabFrame.Visible = not TabFrame.Visible
+        if Window.ActiveElementFrame then
+            Window.ActiveElementFrame.Visible = not TabFrame.Visible
+        end
+    end)
 
     --USER
     local UserFrame = VexUI:Create("Frame", {
@@ -3342,10 +3339,8 @@ function UI:_BuildWindow(Config, startup)
 
         
        local function SelectTab()
-            if tabPicker then
-                TabFrame.Visible = false
-                tabPicker.Text = Window:Translate(Tab.Title) .. " ▾"
-            end
+            TabFrame.Visible = false
+            tabPicker.Text = Window:Translate(Tab.Title) .. " ▾"
             for i, v in next, ElementFolder:GetChildren() do
                 if v:IsA("GuiObject") then
                     v.Visible = false
