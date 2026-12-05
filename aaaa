@@ -3322,7 +3322,8 @@ function UI:_BuildWindow(Config, startup)
                 Padding = UDim.new(0, 8)
             }),
             VexUI:Create("UIPadding", {
-                --PaddingTop = UDim.new(0,5),
+                -- Leave room for the first panel's centered outline inside the viewport.
+                PaddingTop = UDim.new(0,2),
                 PaddingBottom = UDim.new(0,20),
                 PaddingLeft = UDim.new(0,12)
             })
