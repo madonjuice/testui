@@ -615,7 +615,7 @@ function Utility:Element(RightScroll, ElementFrame, sizeY, scope)
     })
     local card = VexUI:Create("Frame", {
         Name = "Card", Parent = row, AutomaticSize = Enum.AutomaticSize.None,
-        ClipsDescendants = false, BackgroundTransparency = 0.64,
+        ClipsDescendants = false, BackgroundTransparency = (scope == "Toggle" or scope == "Button") and 1 or 0.64,
         Size = UDim2.new(1, 0, 1, 0), BorderSizePixel = 0, ZIndex = 15,
         ThemeID = {BackgroundColor3 = Utility:T(scope, "Background", "ElementColor")},
     }, {
@@ -1294,7 +1294,7 @@ function UI:_BuildWindow(Config, startup)
         error(failure,0)
     end
     if startup then startup:Stage("Loading modules",0.5,"Applying features and controls") end
-    local windowBackgroundTransparency = 0.32
+    local windowBackgroundTransparency = 0.24
     local Window = {
         Name = Config.Name or "VexUI",
         Language = VexUI.Language,
@@ -3647,18 +3647,18 @@ function UI:_BuildWindow(Config, startup)
             end
 
             ButtonTRG.MouseEnter:Connect(function() 
-                Utility:TweenObject(ButtonFrame, {BackgroundTransparency = 0.08}, 0.1) 
+                Utility:TweenObject(ButtonFrame, {BackgroundTransparency = 0.85}, 0.1) 
             end)
             ButtonTRG.MouseLeave:Connect(function()
-                Utility:TweenObject(ButtonFrame, {BackgroundTransparency = 0}, 0.1) 
+                Utility:TweenObject(ButtonFrame, {BackgroundTransparency = 1}, 0.1) 
             end)
             ButtonTRG.MouseButton1Click:Connect(function()
                 if Button.Locked then return end
                 spawn(function() pcall(Button.Callback) end)
                 NotifyAction(Button.Title, "Activated")
-                Utility:TweenObject(ButtonFrame, {BackgroundTransparency = 0}, 0.1)
+                Utility:TweenObject(ButtonFrame, {BackgroundTransparency = 1}, 0.1)
                 wait(0.1)
-                Utility:TweenObject(ButtonFrame, {BackgroundTransparency = 0}, 0.1)
+                Utility:TweenObject(ButtonFrame, {BackgroundTransparency = 1}, 0.1)
             end)
 
             Utility:Search(Window, {Title = Button.Title, Desc = Button.Desc, Icon = "arrow-up-right",Type = "Button", TabTitle = Tab.Title, SelectFn = SelectTab, Frame = Beeee, RightScroll = RightScroll,})
@@ -3932,7 +3932,7 @@ function UI:_BuildWindow(Config, startup)
             })
             local card = VexUI:Create("Frame", {
                 Name = "Card", Parent = row, Size = UDim2.new(1, 0, 1, 0), ZIndex = 15,
-                BackgroundTransparency = 0.84, ClipsDescendants = false, ThemeID = {BackgroundColor3 = "Slider.Background|ElementColor"},
+                BackgroundTransparency = 1, ClipsDescendants = false, ThemeID = {BackgroundColor3 = "Slider.Background|ElementColor"},
             }, {VexUI:Create("UICorner", {CornerRadius = UDim.new(0, 10)})})
             local textColumn = VexUI:Create("Frame", {
                 Name = "TextColumn", Parent = card, Position = UDim2.new(0, 0, 0, 8),
@@ -5011,7 +5011,7 @@ function UI:_BuildWindow(Config, startup)
                 local onRight = GroupGridCount % 2 == 0
                 GroupFrame = VexUI:Create("Frame", {
                     Name = Config.Title .. "Group", Parent = GroupGridRow,
-                    BackgroundTransparency = 0.55,
+                    BackgroundTransparency = 0.38,
                     Position = UDim2.new(onRight and 0.5 or 0, onRight and 6 or 0, 0, 0),
                     AutomaticSize = Enum.AutomaticSize.Y,
                     Size = UDim2.new(0.5, -6, 0, 0), BorderSizePixel = 0, ZIndex = 15,
