@@ -6248,6 +6248,32 @@ function UI:Notification(Config)
         Position = UDim2.new(0.5, -6, 0.5, -6), Size = UDim2.new(0, 12, 0, 12),
         ZIndex = 2005, ThemeID = {ImageColor3 = "Muted"},
     })})
+    if Config.Alert then
+        VexUI.Objects[card] = nil
+        card.BackgroundColor3 = Color3.fromRGB(62, 22, 29)
+        local stroke = card:FindFirstChildOfClass("UIStroke")
+        if stroke then
+            VexUI.Objects[stroke] = nil
+            stroke.Color = Color3.fromRGB(240, 88, 103)
+            stroke.Transparency = 0.3
+        end
+        for _, label in ipairs(content:GetChildren()) do
+            if label:IsA("TextLabel") then
+                VexUI.Objects[label] = nil
+                label.TextColor3 = label.LayoutOrder == 1
+                    and Color3.fromRGB(255, 132, 143) or Color3.fromRGB(245, 218, 222)
+            end
+        end
+        if Config.Sound then
+            local ring = Instance.new("Sound")
+            ring.Name = "PlayerAlertRing"
+            ring.SoundId = "rbxasset://sounds/volume_slider.ogg"
+            ring.Volume = 0.55
+            ring.Parent = game:GetService("SoundService")
+            ring:Play()
+            game:GetService("Debris"):AddItem(ring, 3)
+        end
+    end
     local track = VexUI:Create("Frame", {
         Parent = card, BackgroundTransparency = 1,
         Position = UDim2.new(0, 16, 1, -5), Size = UDim2.new(1, -32, 0, 2), ZIndex = 2003,
