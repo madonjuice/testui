@@ -1333,7 +1333,6 @@ function UI:_BuildWindow(Config, startup)
         TabOrder = {},
         SearchIndex = {},
     }
-    Window.ContentInset = 0
     Window.IslandOpen = true
     function Window:Translate(text) return VexUI:TranslateText(text) end
     function Window:GetIcon(name)
@@ -2567,7 +2566,7 @@ function UI:_BuildWindow(Config, startup)
                 Parent = Main,
                 AnchorPoint = Vector2.new(1, 1),
                 Position = UDim2.new(1, -8, 1, -5),
-                Size = UDim2.new(0, Window.Size.X.Offset-Window.ContentInset-8, 0, 35),
+                Size = UDim2.new(0, Window.Size.X.Offset-Window.SideBarWidth-8, 0, 35),
                 ClipsDescendants = true,
                 Active = true,
                 ZIndex = 200,
@@ -3034,21 +3033,6 @@ function UI:_BuildWindow(Config, startup)
         ThemeID = {BackgroundColor3 = "SideBar"},
     }, {VexUI:Create("UICorner", {CornerRadius = UDim.new(0, 16)})})
 
-    TabFrame.Visible = false
-    local tabPicker = VexUI:Create("TextButton", {
-        Parent = TitleLabel, Size = UDim2.fromScale(1, 1),
-        BackgroundTransparency = 1, TextTransparency = 0,
-        Text = "Tabs ▾", TextSize = 16, TextTruncate = Enum.TextTruncate.AtEnd,
-        ZIndex = TitleLabel.ZIndex + 2, ThemeID = {TextColor3 = "Text"},
-    })
-    TitleLabel.TextTransparency = 1
-    tabPicker.Activated:Connect(function()
-        TabFrame.Visible = not TabFrame.Visible
-        if Window.ActiveElementFrame then
-            Window.ActiveElementFrame.Visible = not TabFrame.Visible
-        end
-    end)
-
     --USER
     local UserFrame = VexUI:Create("Frame", {
         Parent = TabFrame,
@@ -3205,12 +3189,12 @@ function UI:_BuildWindow(Config, startup)
             AutomaticSize = "None",
             BorderColor3 = Color3.new(0, 0, 0),
             BackgroundTransparency = Tab.Border and 0.6 or 1,
-            Size = UDim2.new(0, Window.SideBarWidth - 26, 0, UserInputService.TouchEnabled and 44 or 38),
+            Size = UDim2.new(0, Window.SideBarWidth - (type and 38 or 26), 0, UserInputService.TouchEnabled and 44 or 32),
             BackgroundColor3 = Color3.fromRGB(0, 0, 0),
             BorderSizePixel = 0,
             ZIndex = 4,
             ThemeID = {
-                BackgroundColor3 = "Tab.Background|ElementColor"
+                BackgroundColor3 = "ElementColor"
             }
         },{
             VexUI:Create("TextButton", {
@@ -3224,7 +3208,7 @@ function UI:_BuildWindow(Config, startup)
                 ZIndex = 6,
             }),
             VexUI:Create("UICorner", {
-                CornerRadius = UDim.new(0, 8),
+                CornerRadius = UDim.new(0, 6),
             }),
             VexUI:Create("UIStroke", {
                 Color = Color3.fromRGB(255, 255, 255),
@@ -3263,7 +3247,7 @@ function UI:_BuildWindow(Config, startup)
         }, {
             VexUI:Create("UIPadding", {
                 PaddingLeft = UDim.new(0,16),
-                PaddingRight = UDim.new(0,24)
+                PaddingRight = UDim.new(0,8)
             })
         })
         local TabIcon
@@ -3272,9 +3256,9 @@ function UI:_BuildWindow(Config, startup)
                 AnchorPoint = Vector2.new(0, 0.5),
                 Image = GetIcon(Tab.Icon),
                 BackgroundTransparency = 1,
-                Position = UDim2.new(0, 16, 0.5, 0),
+                Position = UDim2.new(0, 10, 0.5, 0),
                 BorderColor3 = Color3.new(0, 0, 0),
-                Size = UDim2.new(0, 16, 0, 16),
+                Size = UDim2.new(0, 14, 0, 14),
                 BorderSizePixel = 0,
                 ZIndex = 5,
                 Parent = TabBack,
@@ -3282,7 +3266,7 @@ function UI:_BuildWindow(Config, startup)
                     ImageColor3 = "Tab.IconColor|IconColor"
                 }
             })
-            TabTitle.UIPadding.PaddingLeft = UDim.new(0,42)
+            TabTitle.UIPadding.PaddingLeft = UDim.new(0,32)
         end
         TabBack.BackgroundTransparency = 1
         TabTitle.TextTransparency = 0.3
@@ -3298,7 +3282,7 @@ function UI:_BuildWindow(Config, startup)
             BorderColor3 = Color3.new(0, 0, 0),
             ClipsDescendants = true,
             BackgroundTransparency = 1,
-            Size = UDim2.new(0, Window.Size.X.Offset-Window.ContentInset-8, 0, 0),
+            Size = UDim2.new(0, Window.Size.X.Offset-Window.SideBarWidth-8, 0, 0),
             BackgroundColor3 = Color3.fromRGB(0, 0, 0),
             ZIndex = 4,
             ThemeID = {
@@ -3339,18 +3323,16 @@ function UI:_BuildWindow(Config, startup)
 
         
        local function SelectTab()
-            TabFrame.Visible = false
-            tabPicker.Text = Window:Translate(Tab.Title) .. " ▾"
             for i, v in next, ElementFolder:GetChildren() do
                 if v:IsA("GuiObject") then
                     v.Visible = false
-                    v.Size = UDim2.new(0, Window.Size.X.Offset-Window.ContentInset-8, 0, 0)
+                    v.Size = UDim2.new(0, Window.Size.X.Offset-Window.SideBarWidth-8, 0, 0)
                 end
             end
             ElementFrame.Visible = true
             RightScroll.Visible = true
             Window.ActiveElementFrame = ElementFrame
-            Utility:TweenObject(ElementFrame, {Size = UDim2.new(0, Window.Size.X.Offset-Window.ContentInset-8, 0, Window.Size.Y.Offset - Window.Topbar.Height-20 - (Tags > 0 and 37 or 0))}, 0.15)
+            Utility:TweenObject(ElementFrame, {Size = UDim2.new(0, Window.Size.X.Offset-Window.SideBarWidth-8, 0, Window.Size.Y.Offset - Window.Topbar.Height-20 - (Tags > 0 and 37 or 0))}, 0.15)
             Utility:TweenObject(ElementFrame, {BackgroundTransparency = 1}, 0.2)
             for _, v in next, Window.Tabs do
                 Utility:TweenObject(v, {BackgroundTransparency = 1}, 0.2)
@@ -3365,9 +3347,9 @@ function UI:_BuildWindow(Config, startup)
                     end
                 end
             end
-            Utility:TweenObject(TabBack, {BackgroundTransparency = 0.35}, 0.18)
-            Utility:TweenObject(TabBack.UIStroke, {Transparency = 0.35}, 0.2)
-            VexUI:AddThemeObject(TabTitle, {TextColor3 = "Tab.ActiveText|Accent"})
+            Utility:TweenObject(TabBack, {BackgroundTransparency = 0.05}, 0.18)
+            Utility:TweenObject(TabBack.UIStroke, {Transparency = 1}, 0.2)
+            VexUI:AddThemeObject(TabTitle, {TextColor3 = "Text"})
             Utility:TweenObject(TabTitle, {TextTransparency = 0}, 0.2)
             if TabIcon then
                 Utility:TweenObject(TabIcon, {ImageTransparency = 0}, 0.2)
@@ -5151,7 +5133,7 @@ function UI:_BuildWindow(Config, startup)
             Name = Config.Title or "Section", Parent = LeftScroll,
             BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.Y,
             Size = UDim2.new(1, 0, 0, 0),
-        }, {Utility:ListLayout("V", 7)})
+        }, {Utility:ListLayout("V", 3), VexUI:Create("UIPadding", {PaddingLeft = UDim.new(0, 12)})})
         local Section = {}
         function Section:Tab(tabConfig)
             return Window:Tab(tabConfig, group)
@@ -5430,19 +5412,19 @@ function UI:_BuildWindow(Config, startup)
 
         for _, EF in ipairs(ElementFolder:GetChildren()) do
             if EF:IsA("Frame") then
-                EF.Size = UDim2.new(0, sizeX - Window.ContentInset - 8, 0, (Window.ActiveElementFrame == EF) and sizeY - Window.Topbar.Height - 20 - (Tags > 0 and 37 or 0) or EF.Size.Y.Offset)
+                EF.Size = UDim2.new(0, sizeX - Window.SideBarWidth - 8, 0, (Window.ActiveElementFrame == EF) and sizeY - Window.Topbar.Height - 20 - (Tags > 0 and 37 or 0) or EF.Size.Y.Offset)
                 local Scroll = EF:FindFirstChildOfClass("ScrollingFrame")
                 if Scroll then
                     for _, item in ipairs(Scroll:GetChildren()) do
                         if item:IsA("Frame") then
-                            item.Size = UDim2.new(0, sizeX - Window.ContentInset - 8 - 24, 0, item.Size.Y.Offset)
+                            item.Size = UDim2.new(0, sizeX - Window.SideBarWidth - 8 - 24, 0, item.Size.Y.Offset)
                         end
                     end
                 end
             end
         end
         if TagFrame then
-            TagFrame.Size = UDim2.new(0, sizeX - Window.ContentInset - 8, 0, 35)
+            TagFrame.Size = UDim2.new(0, sizeX - Window.SideBarWidth - 8, 0, 35)
             TagFrame.Position = UDim2.new(1, -8, 1, -5)
         end
     end
