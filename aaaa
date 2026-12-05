@@ -1292,6 +1292,7 @@ function UI:_BuildWindow(Config, startup)
         error(failure,0)
     end
     if startup then startup:Stage("Loading modules",0.5,"Applying features and controls") end
+    local windowBackgroundTransparency = 0.22
     local Window = {
         Name = Config.Name or "VexUI",
         Language = VexUI.Language,
@@ -1321,7 +1322,7 @@ function UI:_BuildWindow(Config, startup)
             and UDim2.new(0, 790, 0, 550)
             or UDim2.new(0, 900, 0, 630)),
         SideBarWidth = Config.SideBarWidth or 176,
-        TransparencyNum = math.clamp(Config.TransparencyNum or (Config.Transparent and 0.1 or 0), 0, 1),
+        TransparencyNum = math.clamp(Config.TransparencyNum or (Config.Transparent and windowBackgroundTransparency or 0), 0, 1),
         User = (function()
             local user = Config.User or {}
             if user.Enabled == nil then user.Enabled = true end
@@ -3678,7 +3679,7 @@ function UI:_BuildWindow(Config, startup)
             Inner.Size = UDim2.new(1, -64, 0, 0)
 
             local touch = UserInputService.TouchEnabled
-            local toggleWidth, toggleHeight = touch and 32 or 28, touch and 18 or 16
+            local toggleWidth, toggleHeight = touch and 54 or 48, touch and 30 or 26
             local knobSize = toggleHeight - 4
             local ToggleV = VexUI:Create("Frame", {
                 Parent = ToggleFrame,
@@ -3781,12 +3782,12 @@ function UI:_BuildWindow(Config, startup)
                 Name = "SwitchHit", Parent = Beeee,
                 BackgroundTransparency = 1, Text = "", TextTransparency = 1,
                 Active = true, AutoButtonColor = false, ZIndex = 26,
-                Size = UDim2.new(0, touch and 56 or 48, 1, 0),
+                Size = UDim2.new(0, touch and 64 or 56, 1, 0),
             })
             local function AlignSwitchHit()
                 local scale = math.max(0.05, Main.UIScale.Scale)
                 local center = ToggleV.AbsolutePosition.X + ToggleV.AbsoluteSize.X / 2
-                local hitWidth = touch and 56 or 48
+                local hitWidth = touch and 64 or 56
                 SwitchHit.Position = UDim2.new(0, (center - Beeee.AbsolutePosition.X) / scale - hitWidth / 2, 0, 0)
             end
             ToggleV:GetPropertyChangedSignal("AbsolutePosition"):Connect(AlignSwitchHit)
@@ -3967,7 +3968,7 @@ function UI:_BuildWindow(Config, startup)
             local inputOwner, phase, startValue
             local scrollWasEnabled, movedConnection, endedConnection
             local renderSize = UserInputService.TouchEnabled
-                and math.ceil(14 / math.max(0.05, Main.UIScale.Scale)) or 12
+                and math.ceil(24 / math.max(0.05, Main.UIScale.Scale)) or 20
             local function Paint()
                 local fraction = Ratio(value)
                 fill.Size = UDim2.new(fraction, 0, 1, 0)
@@ -3997,7 +3998,7 @@ function UI:_BuildWindow(Config, startup)
                     if RightScroll.Parent then RightScroll.ScrollingEnabled = scrollWasEnabled end
                 end
                 renderSize = UserInputService.TouchEnabled
-                    and math.ceil(14 / math.max(0.05, Main.UIScale.Scale)) or 12
+                    and math.ceil(24 / math.max(0.05, Main.UIScale.Scale)) or 20
                 if not destroyed then Paint() end
                 if notify and value ~= startValue then NotifyAction(Slider.Title, FormatValue(value)) end
             end
@@ -4015,7 +4016,7 @@ function UI:_BuildWindow(Config, startup)
                 HoldingSlider = true
                 scrollWasEnabled = RightScroll.ScrollingEnabled
                 RightScroll.ScrollingEnabled = false
-                renderSize = touch and math.ceil(14 / math.max(0.05, Main.UIScale.Scale)) or 12
+                renderSize = touch and math.ceil(24 / math.max(0.05, Main.UIScale.Scale)) or 20
                 Paint()
                 return true
             end
@@ -4062,7 +4063,7 @@ function UI:_BuildWindow(Config, startup)
                 if destroyed then return end
                 local scale = math.max(0.05, Main.UIScale.Scale)
                 local touch = UserInputService.TouchEnabled
-                local inline = row.AbsoluteSize.X / scale >= (touch and 280 or 230)
+                local inline = row.AbsoluteSize.X / scale >= (touch and 360 or 320)
                 local targetHeight = touch and math.max(32, math.ceil(40 / scale)) or 30
                 textColumn.Size = inline and UDim2.new(0.52, -4, 0, 0) or UDim2.new(1, -82, 0, 0)
                 local headerHeight = math.max(22, math.ceil(textColumn.AbsoluteSize.Y / scale))
@@ -4071,12 +4072,12 @@ function UI:_BuildWindow(Config, startup)
                 row.Size = UDim2.new(row.Size.X.Scale, row.Size.X.Offset, 0, height)
                 valueBox.Size = UDim2.fromOffset(48, 26)
                 valueBox.Position = inline and UDim2.new(1, -4, 0.5, -13) or UDim2.new(1, -8, 0, 6)
-                rail.Size = UDim2.new(1, -18, 0, touch and 4 or 3)
+                rail.Size = UDim2.new(1, -18, 0, touch and 8 or 7)
                 hit.Position = inline and UDim2.new(0.52, 0, 0.5, -targetHeight / 2)
                     or UDim2.new(0, 8, 0, height - targetHeight - 4)
                 hit.Size = inline and UDim2.new(0.48, -52, 0, targetHeight) or UDim2.new(1, -16, 0, targetHeight)
                 if not inputOwner then
-                    renderSize = touch and math.ceil(14 / scale) or 12
+                    renderSize = touch and math.ceil(24 / scale) or 20
                     Paint()
                 end
             end
@@ -5343,7 +5344,7 @@ function UI:_BuildWindow(Config, startup)
     function Window:SetTransparency(Value)
         if typeof(Value) == "boolean" then
             Window.Transparent = Value
-            Window.TransparencyNum = Value and 0.1 or 0
+            Window.TransparencyNum = Value and windowBackgroundTransparency or 0
         elseif typeof(Value) == "number" and Value == Value then
             Window.TransparencyNum = math.clamp(Value, 0, 1)
             Window.Transparent = Window.TransparencyNum > 0
