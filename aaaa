@@ -1337,6 +1337,9 @@ function UI:_BuildWindow(Config, startup)
         SearchIndex = {},
     }
     Window.IslandOpen = true
+    function Window:BindTheme(object, properties)
+        VexUI:AddThemeObject(object, properties)
+    end
     function Window:Translate(text) return VexUI:TranslateText(text) end
     function Window:GetIcon(name)
         return GetIcon(name)
@@ -3197,10 +3200,11 @@ function UI:_BuildWindow(Config, startup)
             BorderSizePixel = 0,
             ZIndex = 4,
             ThemeID = {
-                BackgroundColor3 = "Accent"
+                BackgroundColor3 = "GlassPanel"
             }
         },{
             VexUI:Create("TextButton", {
+                AutoButtonColor = false,
                 AnchorPoint = Vector2.new(0, 0),
                 Position = UDim2.new(0, 0, 0, 0),
                 BorderColor3 = Color3.new(0, 0, 0),
@@ -3341,6 +3345,7 @@ function UI:_BuildWindow(Config, startup)
                 Utility:TweenObject(v, {BackgroundTransparency = 1}, 0.2)
                 for _, obj in ipairs(v:GetChildren()) do
                     if obj:IsA("TextLabel") then
+                        obj.Text = obj.Text:gsub("^│ ", "")
                         VexUI:AddThemeObject(obj, {TextColor3 = "Tab.Text|Text"})
                         Utility:TweenObject(obj, {TextTransparency = 0.5}, 0.2)
                     elseif obj:IsA("UIStroke") then
@@ -3350,8 +3355,9 @@ function UI:_BuildWindow(Config, startup)
                     end
                 end
             end
-            Utility:TweenObject(TabBack, {BackgroundTransparency = 0.72}, 0.18)
+            Utility:TweenObject(TabBack, {BackgroundTransparency = 0.88}, 0.18)
             Utility:TweenObject(TabBack.UIStroke, {Transparency = 1}, 0.2)
+            TabTitle.Text = "│ " .. TabTitle.Text
             VexUI:AddThemeObject(TabTitle, {TextColor3 = "Text"})
             Utility:TweenObject(TabTitle, {TextTransparency = 0}, 0.2)
             if TabIcon then
@@ -3681,7 +3687,7 @@ function UI:_BuildWindow(Config, startup)
             Inner.Size = UDim2.new(1, -64, 0, 0)
 
             local touch = UserInputService.TouchEnabled
-            local toggleWidth, toggleHeight = touch and 48 or 42, touch and 26 or 22
+            local toggleWidth, toggleHeight = touch and 45 or 39, touch and 24 or 20
             local knobSize = toggleHeight - 4
             local ToggleV = VexUI:Create("Frame", {
                 Parent = ToggleFrame,
@@ -3970,7 +3976,7 @@ function UI:_BuildWindow(Config, startup)
             local inputOwner, phase, startValue
             local scrollWasEnabled, movedConnection, endedConnection
             local renderSize = UserInputService.TouchEnabled
-                and math.ceil(20 / math.max(0.05, Main.UIScale.Scale)) or 17
+                and math.ceil(16 / math.max(0.05, Main.UIScale.Scale)) or 13
             local function Paint()
                 local fraction = Ratio(value)
                 fill.Size = UDim2.new(fraction, 0, 1, 0)
@@ -4000,7 +4006,7 @@ function UI:_BuildWindow(Config, startup)
                     if RightScroll.Parent then RightScroll.ScrollingEnabled = scrollWasEnabled end
                 end
                 renderSize = UserInputService.TouchEnabled
-                    and math.ceil(20 / math.max(0.05, Main.UIScale.Scale)) or 17
+                    and math.ceil(16 / math.max(0.05, Main.UIScale.Scale)) or 13
                 if not destroyed then Paint() end
                 if notify and value ~= startValue then NotifyAction(Slider.Title, FormatValue(value)) end
             end
@@ -4018,7 +4024,7 @@ function UI:_BuildWindow(Config, startup)
                 HoldingSlider = true
                 scrollWasEnabled = RightScroll.ScrollingEnabled
                 RightScroll.ScrollingEnabled = false
-                renderSize = touch and math.ceil(20 / math.max(0.05, Main.UIScale.Scale)) or 17
+                renderSize = touch and math.ceil(16 / math.max(0.05, Main.UIScale.Scale)) or 13
                 Paint()
                 return true
             end
@@ -4079,7 +4085,7 @@ function UI:_BuildWindow(Config, startup)
                     or UDim2.new(0, 8, 0, height - targetHeight - 4)
                 hit.Size = inline and UDim2.new(0.48, -52, 0, targetHeight) or UDim2.new(1, -16, 0, targetHeight)
                 if not inputOwner then
-                    renderSize = touch and math.ceil(20 / scale) or 17
+                    renderSize = touch and math.ceil(16 / scale) or 13
                     Paint()
                 end
             end
