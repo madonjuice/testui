@@ -163,6 +163,8 @@ for name, theme in pairs(VexUI.Themes) do
         Forest = Color3.fromRGB(158, 207, 139),
         Amethyst = Color3.fromRGB(188, 163, 235),
     })[name]
+    theme.GlassPanel = theme.ElementColor:Lerp(theme.Accent, 0.14)
+    theme.GlassEdge = theme.Accent:Lerp(theme.Text, 0.42)
     theme.Muted = theme.Text:Lerp(theme.Background, 0.35)
     theme.Tab = { Background = theme.Accent:Lerp(theme.SideBar, 0.91) }
 end
@@ -613,7 +615,7 @@ function Utility:Element(RightScroll, ElementFrame, sizeY, scope)
     })
     local card = VexUI:Create("Frame", {
         Name = "Card", Parent = row, AutomaticSize = Enum.AutomaticSize.None,
-        ClipsDescendants = false, BackgroundTransparency = 0.18,
+        ClipsDescendants = false, BackgroundTransparency = 0.64,
         Size = UDim2.new(1, 0, 1, 0), BorderSizePixel = 0, ZIndex = 15,
         ThemeID = {BackgroundColor3 = Utility:T(scope, "Background", "ElementColor")},
     }, {
@@ -1292,7 +1294,7 @@ function UI:_BuildWindow(Config, startup)
         error(failure,0)
     end
     if startup then startup:Stage("Loading modules",0.5,"Applying features and controls") end
-    local windowBackgroundTransparency = 0.22
+    local windowBackgroundTransparency = 0.32
     local Window = {
         Name = Config.Name or "VexUI",
         Language = VexUI.Language,
@@ -3742,8 +3744,8 @@ function UI:_BuildWindow(Config, startup)
 
             local function RenderToggle(animate)
                 if knobTween then knobTween:Cancel() end
-                ToggleV.BackgroundColor3 = Val and Color3.fromRGB(74, 115, 235) or Color3.fromRGB(62, 66, 76)
-                ToggleV.BackgroundTransparency = 0
+                VexUI:AddThemeObject(ToggleV, {BackgroundColor3 = Val and "Accent" or "Outline"})
+                ToggleV.BackgroundTransparency = Val and 0.12 or 0.28
                 local properties = {
                     Position = UDim2.new(0, Val and (toggleWidth - toggleHeight / 2) or toggleHeight / 2, 0.5, 0),
                     BackgroundTransparency = Val and 0 or 0.55,
@@ -3953,7 +3955,7 @@ function UI:_BuildWindow(Config, startup)
             }, {VexUI:Create("UICorner", {CornerRadius = UDim.new(1, 0)})})
             local fill = VexUI:Create("Frame", {
                 Name = "Fill", Parent = rail, Size = UDim2.new(0, 0, 1, 0), Active = false, ZIndex = 24,
-                BackgroundColor3 = Color3.fromRGB(74, 115, 235),
+                ThemeID = {BackgroundColor3 = "Accent"},
             }, {VexUI:Create("UICorner", {CornerRadius = UDim.new(1, 0)})})
             local thumb = VexUI:Create("Frame", {
                 Name = "Thumb", Parent = rail, AnchorPoint = Vector2.new(0.5, 0.5),
@@ -5003,16 +5005,17 @@ function UI:_BuildWindow(Config, startup)
                 local onRight = GroupGridCount % 2 == 0
                 GroupFrame = VexUI:Create("Frame", {
                     Name = Config.Title .. "Group", Parent = GroupGridRow,
-                    BackgroundTransparency = 0.24,
+                    BackgroundTransparency = 0.55,
                     Position = UDim2.new(onRight and 0.5 or 0, onRight and 6 or 0, 0, 0),
                     AutomaticSize = Enum.AutomaticSize.Y,
                     Size = UDim2.new(0.5, -6, 0, 0), BorderSizePixel = 0, ZIndex = 15,
-                    ThemeID = {BackgroundColor3 = "Background"},
+                    ThemeID = {BackgroundColor3 = "GlassPanel"},
                 }, {
                     VexUI:Create("UICorner", {CornerRadius = UDim.new(0, 10)}),
+                    VexUI:Create("UIGradient", {Rotation = 90, Transparency = NumberSequence.new(0.04, 0.38)}),
                     VexUI:Create("UIStroke", {ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-                        Color = UI.Theme.Outline, Transparency = 0.45, Thickness = 1,
-                        ThemeID = {Color = "Outline"}}),
+                        Color = UI.Theme.Outline, Transparency = 0.76, Thickness = 1,
+                        ThemeID = {Color = "GlassEdge"}}),
                     VexUI:Create("UIPadding", {
                         PaddingTop = UDim.new(0, 10), PaddingBottom = UDim.new(0, 10),
                         PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10),
