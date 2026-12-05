@@ -3929,8 +3929,8 @@ function UI:_BuildWindow(Config, startup)
             })
             local card = VexUI:Create("Frame", {
                 Name = "Card", Parent = row, Size = UDim2.new(1, 0, 1, 0), ZIndex = 15,
-                ClipsDescendants = false, ThemeID = {BackgroundColor3 = "Slider.Background|ElementColor"},
-            }, {VexUI:Create("UICorner", {CornerRadius = UDim.new(0, 10)}), Utility:GlassStroke()})
+                BackgroundTransparency = 0.84, ClipsDescendants = false, ThemeID = {BackgroundColor3 = "Slider.Background|ElementColor"},
+            }, {VexUI:Create("UICorner", {CornerRadius = UDim.new(0, 10)})})
             local textColumn = VexUI:Create("Frame", {
                 Name = "TextColumn", Parent = card, Position = UDim2.new(0, 0, 0, 8),
                 Size = UDim2.new(1, -82, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
@@ -3942,7 +3942,7 @@ function UI:_BuildWindow(Config, startup)
                 Position = UDim2.new(1, -12, 0, 8), Size = UDim2.new(0, 64, 0, 26),
                 Text = "", TextSize = UserInputService.TouchEnabled and 13 or 12, Font = Enum.Font.GothamMedium,
                 ClearTextOnFocus = false, TextXAlignment = Enum.TextXAlignment.Center,
-                BackgroundTransparency = 0.35, BorderSizePixel = 0, ZIndex = 20,
+                BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 20,
                 ThemeID = {BackgroundColor3 = "Slider.Placeholder|Placeholder", TextColor3 = "Slider.ValueText|Accent"},
             }, {VexUI:Create("UICorner", {CornerRadius = UDim.new(0, 5)})})
             local hit = VexUI:Create("TextButton", {
@@ -4068,21 +4068,26 @@ function UI:_BuildWindow(Config, startup)
                 if destroyed then return end
                 local scale = math.max(0.05, Main.UIScale.Scale)
                 local touch = UserInputService.TouchEnabled
-                -- Keep touch sliders compact while leaving enough room to drag the rail.
-                local targetHeight = touch and math.max(30, math.ceil(30 / scale)) or 30
-                local headerHeight = math.max(24, math.ceil(textColumn.AbsoluteSize.Y / scale))
-                local height = math.max(Slider.SizeY, 8 + headerHeight + targetHeight + 4)
-                if row.Size.Y.Offset ~= height then row.Size = UDim2.new(row.Size.X.Scale, row.Size.X.Offset, 0, height) end
-                local railThickness = touch and math.max(4, math.ceil(4 / scale)) or 4
-                rail.Size = UDim2.new(1, -18, 0, railThickness)
-                hit.Position = UDim2.new(0, 8, 0, height - targetHeight - 4)
-                hit.Size = UDim2.new(1, -16, 0, targetHeight)
+                local inline = row.AbsoluteSize.X / scale >= 300
+                local targetHeight = touch and math.max(32, math.ceil(40 / scale)) or 30
+                textColumn.Size = inline and UDim2.new(0.52, -4, 0, 0) or UDim2.new(1, -82, 0, 0)
+                local headerHeight = math.max(22, math.ceil(textColumn.AbsoluteSize.Y / scale))
+                local height = math.max(Slider.SizeY, inline and math.max(headerHeight + 12, targetHeight)
+                    or headerHeight + targetHeight + 12)
+                row.Size = UDim2.new(row.Size.X.Scale, row.Size.X.Offset, 0, height)
+                valueBox.Size = UDim2.fromOffset(48, 26)
+                valueBox.Position = inline and UDim2.new(1, -4, 0.5, -13) or UDim2.new(1, -8, 0, 6)
+                rail.Size = UDim2.new(1, -18, 0, touch and 4 or 3)
+                hit.Position = inline and UDim2.new(0.52, 0, 0.5, -targetHeight / 2)
+                    or UDim2.new(0, 8, 0, height - targetHeight - 4)
+                hit.Size = inline and UDim2.new(0.48, -52, 0, targetHeight) or UDim2.new(1, -16, 0, targetHeight)
                 if not inputOwner then
                     renderSize = touch and math.ceil(14 / scale) or 12
                     Paint()
                 end
             end
             local connections = {
+                row:GetPropertyChangedSignal("AbsoluteSize"):Connect(Layout),
                 textColumn:GetPropertyChangedSignal("AbsoluteSize"):Connect(Layout),
                 Main.UIScale:GetPropertyChangedSignal("Scale"):Connect(Layout),
                 UserInputService:GetPropertyChangedSignal("TouchEnabled"):Connect(Layout),
@@ -4166,7 +4171,7 @@ function UI:_BuildWindow(Config, startup)
             local DropFrame = VexUI:Create("Frame", {
                 Parent = DropDownElement,
                 BackgroundColor3 = Color3.fromRGB(0, 0, 0),
-                BackgroundTransparency = 0.5,
+                BackgroundTransparency = 0.84,
                 BorderSizePixel = 0,
                 Size = UDim2.new(1, 0, 0, 40),
                 ZIndex = 15,
@@ -4174,11 +4179,11 @@ function UI:_BuildWindow(Config, startup)
                     BackgroundColor3 = "Dropdown.Background|ElementColor"
                 }
             }, {
-                VexUI:Create("UICorner", { CornerRadius = UDim.new(0, 12) }),
+                VexUI:Create("UICorner", { CornerRadius = UDim.new(0, 5) }),
                 VexUI:Create("UIStroke", {
                     Color = Color3.fromRGB(255, 255, 255),
                     LineJoinMode = "Round",
-                    Thickness = 0.6,
+                    Transparency = 0.87, Thickness = 0.6,
                     ThemeID = { Color = "Outline" }
                 }, {
                     VexUI:Create("UIGradient", {
@@ -4256,7 +4261,7 @@ function UI:_BuildWindow(Config, startup)
             -- right-hand value selector instead of placing it over the title.
             do
                 local column = DropFrame.Frame
-                column.Position = UDim2.new(0, 0, 0, 8)
+                column.Position = UDim2.new(0, 0, 0, 4)
                 column.Size = UDim2.new(1, -140, 0, 0)
                 column.AutomaticSize = Enum.AutomaticSize.Y
                 column.ClipsDescendants = false
@@ -4271,7 +4276,7 @@ function UI:_BuildWindow(Config, startup)
                 local function fitDropdownText()
                     local scale = math.max(0.05, Main.UIScale.Scale)
                     DropFrame.Size = UDim2.new(1, 0, 0,
-                        math.max(40, math.ceil(column.AbsoluteSize.Y / scale) + 16))
+                        math.max(UserInputService.TouchEnabled and 44 or 32, math.ceil(column.AbsoluteSize.Y / scale) + 8))
                 end
                 column:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitDropdownText)
                 Main.UIScale:GetPropertyChangedSignal("Scale"):Connect(fitDropdownText)
@@ -4283,17 +4288,17 @@ function UI:_BuildWindow(Config, startup)
                 AnchorPoint = Vector2.new(1, 0.5),
                 Position = UDim2.new(1, -10, 0.5, 0),
                 BackgroundColor3 = Color3.fromRGB(0, 0, 0),
-                BackgroundTransparency = 0.5,
+                BackgroundTransparency = 0.12,
                 Size = UDim2.new(0, 119, 0, 25),
                 ZIndex = 15,
                 ThemeID = {
                     BackgroundColor3 = "Dropdown.Placeholder|Placeholder"
                 }
             }, {
-                VexUI:Create("UICorner", { CornerRadius = UDim.new(0, 12) }),
+                VexUI:Create("UICorner", { CornerRadius = UDim.new(0, 5) }),
                 VexUI:Create("UIStroke", {
                     Color = Color3.fromRGB(255, 255, 255),
-                    Thickness = 0.6,
+                    Transparency = 0.87, Thickness = 0.6,
                     ThemeID = { Color = "Outline" }
                 }, {
                     VexUI:Create("UIGradient", {
@@ -4313,7 +4318,7 @@ function UI:_BuildWindow(Config, startup)
                 AnchorPoint = Vector2.new(1, 0.5),
                 Position = UDim2.new(1, -4, 0.5, 0),
                 BackgroundTransparency = 1,
-                Size = UDim2.new(0, 17, 0, 17),
+                Size = UDim2.fromOffset(14, 14),
                 Image = IconsV2.GetIcon("chevron-down"),
                 ZIndex = 16,
                 ThemeID = {
