@@ -6209,14 +6209,14 @@ function UI:Notification(Config)
         Utility:GlassStroke("Outline", 1),
         VexUI:Create("UISizeConstraint", {MinSize = Vector2.new(0, 68)}),
     })
-    local textLeft = Config.Icon and 42 or 16
+    local textLeft = Config.Alert and 32 or (Config.Icon and 42 or 16)
     local content = VexUI:Create("Frame", {
         Parent = card, BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.Y,
         Size = UDim2.new(1, -textLeft - 38, 0, 0),
         Position = UDim2.new(0, textLeft, 0, 0), ZIndex = 2002,
     }, {Utility:ListLayout("V", 5), Utility:Padding({top = 14, bottom = 18})})
     VexUI:Create("TextLabel", {
-        Parent = content, Text = tostring(Config.Title or "Notification"),
+        Parent = content, Text = Config.Alert and "AEROGUARD  ·  PLAYER ALERT" or tostring(Config.Title or "Notification"),
         BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 16),
         AutomaticSize = Enum.AutomaticSize.Y, TextWrapped = true,
         TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left,
@@ -6249,11 +6249,27 @@ function UI:Notification(Config)
         ZIndex = 2005, ThemeID = {ImageColor3 = "Muted"},
     })})
     if Config.Alert then
+        card.BackgroundTransparency = 0.12
+        VexUI:Create("Frame", {
+            Name = "AlertStatus", Parent = card,
+            Position = UDim2.fromOffset(16, 19), Size = UDim2.fromOffset(6, 6),
+            BackgroundColor3 = Color3.fromRGB(230, 103, 114),
+            BorderSizePixel = 0, ZIndex = 2003,
+        }, {VexUI:Create("UICorner", {CornerRadius = UDim.new(1, 0)})})
+        for _, label in ipairs(content:GetChildren()) do
+            if label:IsA("TextLabel") and label.LayoutOrder == 1 then
+                label.TextSize = 11
+                label.Font = Enum.Font.GothamSemibold
+            elseif label:IsA("TextLabel") and label.LayoutOrder == 2 then
+                label.TextSize = 13
+                VexUI:AddThemeObject(label, {TextColor3 = "Text"})
+            end
+        end
         local stroke = card:FindFirstChildOfClass("UIStroke")
         if stroke then
             VexUI.Objects[stroke] = nil
             stroke.Color = Color3.fromRGB(225, 90, 105)
-            stroke.Transparency = 0.15
+            stroke.Transparency = 0.55
             stroke.Thickness = 1
         end
         if Config.Sound then
@@ -6275,6 +6291,11 @@ function UI:Notification(Config)
         Parent = track, Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 0.25,
         ZIndex = 2003, ThemeID = {BackgroundColor3 = "Accent"},
     }, {VexUI:Create("UICorner", {CornerRadius = UDim.new(1, 0)})})
+    if Config.Alert then
+        VexUI.Objects[progress] = nil
+        progress.BackgroundColor3 = Color3.fromRGB(230, 103, 114)
+        progress.BackgroundTransparency = 0.45
+    end
     activeNotifs += 1
     UI.Notifications = activeNotifs
     local dismissed, counted = false, true
