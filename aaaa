@@ -613,7 +613,7 @@ function Utility:Element(RightScroll, ElementFrame, sizeY, scope)
     })
     local card = VexUI:Create("Frame", {
         Name = "Card", Parent = row, AutomaticSize = Enum.AutomaticSize.None,
-        ClipsDescendants = false, BackgroundTransparency = 0,
+        ClipsDescendants = false, BackgroundTransparency = 0.18,
         Size = UDim2.new(1, 0, 1, 0), BorderSizePixel = 0, ZIndex = 15,
         ThemeID = {BackgroundColor3 = Utility:T(scope, "Background", "ElementColor")},
     }, {
@@ -3195,7 +3195,7 @@ function UI:_BuildWindow(Config, startup)
             BorderSizePixel = 0,
             ZIndex = 4,
             ThemeID = {
-                BackgroundColor3 = "ElementColor"
+                BackgroundColor3 = "Accent"
             }
         },{
             VexUI:Create("TextButton", {
@@ -3348,7 +3348,7 @@ function UI:_BuildWindow(Config, startup)
                     end
                 end
             end
-            Utility:TweenObject(TabBack, {BackgroundTransparency = 0.05}, 0.18)
+            Utility:TweenObject(TabBack, {BackgroundTransparency = 0.72}, 0.18)
             Utility:TweenObject(TabBack.UIStroke, {Transparency = 1}, 0.2)
             VexUI:AddThemeObject(TabTitle, {TextColor3 = "Text"})
             Utility:TweenObject(TabTitle, {TextTransparency = 0}, 0.2)
@@ -3679,7 +3679,7 @@ function UI:_BuildWindow(Config, startup)
             Inner.Size = UDim2.new(1, -64, 0, 0)
 
             local touch = UserInputService.TouchEnabled
-            local toggleWidth, toggleHeight = touch and 54 or 48, touch and 30 or 26
+            local toggleWidth, toggleHeight = touch and 48 or 42, touch and 26 or 22
             local knobSize = toggleHeight - 4
             local ToggleV = VexUI:Create("Frame", {
                 Parent = ToggleFrame,
@@ -3968,7 +3968,7 @@ function UI:_BuildWindow(Config, startup)
             local inputOwner, phase, startValue
             local scrollWasEnabled, movedConnection, endedConnection
             local renderSize = UserInputService.TouchEnabled
-                and math.ceil(24 / math.max(0.05, Main.UIScale.Scale)) or 20
+                and math.ceil(20 / math.max(0.05, Main.UIScale.Scale)) or 17
             local function Paint()
                 local fraction = Ratio(value)
                 fill.Size = UDim2.new(fraction, 0, 1, 0)
@@ -3998,7 +3998,7 @@ function UI:_BuildWindow(Config, startup)
                     if RightScroll.Parent then RightScroll.ScrollingEnabled = scrollWasEnabled end
                 end
                 renderSize = UserInputService.TouchEnabled
-                    and math.ceil(24 / math.max(0.05, Main.UIScale.Scale)) or 20
+                    and math.ceil(20 / math.max(0.05, Main.UIScale.Scale)) or 17
                 if not destroyed then Paint() end
                 if notify and value ~= startValue then NotifyAction(Slider.Title, FormatValue(value)) end
             end
@@ -4016,7 +4016,7 @@ function UI:_BuildWindow(Config, startup)
                 HoldingSlider = true
                 scrollWasEnabled = RightScroll.ScrollingEnabled
                 RightScroll.ScrollingEnabled = false
-                renderSize = touch and math.ceil(24 / math.max(0.05, Main.UIScale.Scale)) or 20
+                renderSize = touch and math.ceil(20 / math.max(0.05, Main.UIScale.Scale)) or 17
                 Paint()
                 return true
             end
@@ -4072,12 +4072,12 @@ function UI:_BuildWindow(Config, startup)
                 row.Size = UDim2.new(row.Size.X.Scale, row.Size.X.Offset, 0, height)
                 valueBox.Size = UDim2.fromOffset(48, 26)
                 valueBox.Position = inline and UDim2.new(1, -4, 0.5, -13) or UDim2.new(1, -8, 0, 6)
-                rail.Size = UDim2.new(1, -18, 0, touch and 8 or 7)
+                rail.Size = UDim2.new(1, -18, 0, touch and 6 or 5)
                 hit.Position = inline and UDim2.new(0.52, 0, 0.5, -targetHeight / 2)
                     or UDim2.new(0, 8, 0, height - targetHeight - 4)
                 hit.Size = inline and UDim2.new(0.48, -52, 0, targetHeight) or UDim2.new(1, -16, 0, targetHeight)
                 if not inputOwner then
-                    renderSize = touch and math.ceil(24 / scale) or 20
+                    renderSize = touch and math.ceil(20 / scale) or 17
                     Paint()
                 end
             end
@@ -5003,6 +5003,7 @@ function UI:_BuildWindow(Config, startup)
                 local onRight = GroupGridCount % 2 == 0
                 GroupFrame = VexUI:Create("Frame", {
                     Name = Config.Title .. "Group", Parent = GroupGridRow,
+                    BackgroundTransparency = 0.24,
                     Position = UDim2.new(onRight and 0.5 or 0, onRight and 6 or 0, 0, 0),
                     AutomaticSize = Enum.AutomaticSize.Y,
                     Size = UDim2.new(0.5, -6, 0, 0), BorderSizePixel = 0, ZIndex = 15,
