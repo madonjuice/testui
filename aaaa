@@ -3678,30 +3678,26 @@ function UI:_BuildWindow(Config, startup)
             Inner.Size = UDim2.new(1, -64, 0, 0)
 
             local touch = UserInputService.TouchEnabled
-            local toggleWidth, toggleHeight = touch and 44 or 38, touch and 28 or 24
-            local knobSize = touch and 18 or 16
+            local toggleWidth, toggleHeight = touch and 32 or 28, touch and 18 or 16
+            local knobSize = toggleHeight - 4
             local ToggleV = VexUI:Create("Frame", {
                 Parent = ToggleFrame,
-                AnchorPoint = Vector2.new(.96, 0.5),
-                Position = UDim2.new(.96, 0, 0.5, 0),
+                AnchorPoint = Vector2.new(1, 0.5),
+                Position = UDim2.new(1, -10, 0.5, 0),
                 ClipsDescendants = true,
                 BackgroundTransparency = 0.5,
                 Size = UDim2.new(0, toggleWidth, 0, toggleHeight),
                 ZIndex = 15,
-                ThemeID = {
-                    BackgroundColor3 = "Toggle.Placeholder|Placeholder"
-                }
+                BackgroundColor3 = Color3.fromRGB(62, 66, 76),
             },{
                 VexUI:Create("Frame", {
                     AnchorPoint = Vector2.new(0.5, 0.5),
-                    Position = UDim2.new(0, touch and 13 or 12, 0.5, 0),
+                    Position = UDim2.new(0, toggleHeight / 2, 0.5, 0),
                     ClipsDescendants = true,
                     BackgroundTransparency = 0.8,
                     Size = UDim2.new(0, knobSize, 0, knobSize),
                     ZIndex = 15,
-                    ThemeID = {
-                        BackgroundColor3 = "Toggle.ToggleVal|Text"
-                    }
+                    BackgroundColor3 = Color3.fromRGB(245, 247, 252),
                 },{
                     VexUI:Create("UICorner", {
                         CornerRadius = UDim.new(0, 32),
@@ -3745,12 +3741,10 @@ function UI:_BuildWindow(Config, startup)
 
             local function RenderToggle(animate)
                 if knobTween then knobTween:Cancel() end
-                VexUI:AddThemeObject(ToggleV, {
-                    BackgroundColor3 = Val and "Toggle.Active|Accent" or "Toggle.Placeholder|Placeholder"
-                })
-                ToggleV.BackgroundTransparency = Val and 0.12 or 0
+                ToggleV.BackgroundColor3 = Val and Color3.fromRGB(74, 115, 235) or Color3.fromRGB(62, 66, 76)
+                ToggleV.BackgroundTransparency = 0
                 local properties = {
-                    Position = UDim2.new(0, Val and (touch and 31 or 26) or (touch and 13 or 12), 0.5, 0),
+                    Position = UDim2.new(0, Val and (toggleWidth - toggleHeight / 2) or toggleHeight / 2, 0.5, 0),
                     BackgroundTransparency = Val and 0 or 0.55,
                     Size = UDim2.new(0, knobSize, 0, knobSize),
                 }
@@ -3958,7 +3952,7 @@ function UI:_BuildWindow(Config, startup)
             }, {VexUI:Create("UICorner", {CornerRadius = UDim.new(1, 0)})})
             local fill = VexUI:Create("Frame", {
                 Name = "Fill", Parent = rail, Size = UDim2.new(0, 0, 1, 0), Active = false, ZIndex = 24,
-                ThemeID = {BackgroundColor3 = "Slider.SliderPart|Accent"},
+                BackgroundColor3 = Color3.fromRGB(74, 115, 235),
             }, {VexUI:Create("UICorner", {CornerRadius = UDim.new(1, 0)})})
             local thumb = VexUI:Create("Frame", {
                 Name = "Thumb", Parent = rail, AnchorPoint = Vector2.new(0.5, 0.5),
@@ -4068,7 +4062,7 @@ function UI:_BuildWindow(Config, startup)
                 if destroyed then return end
                 local scale = math.max(0.05, Main.UIScale.Scale)
                 local touch = UserInputService.TouchEnabled
-                local inline = row.AbsoluteSize.X / scale >= 300
+                local inline = row.AbsoluteSize.X / scale >= (touch and 280 or 230)
                 local targetHeight = touch and math.max(32, math.ceil(40 / scale)) or 30
                 textColumn.Size = inline and UDim2.new(0.52, -4, 0, 0) or UDim2.new(1, -82, 0, 0)
                 local headerHeight = math.max(22, math.ceil(textColumn.AbsoluteSize.Y / scale))
