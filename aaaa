@@ -154,6 +154,7 @@ Palette("Mocha", "1e1e2e", "313244", "cdd6f4", "cba6f7")
 Palette("Crimson", "100d0f", "21171b", "f3e6e9", "f05264")
 Palette("Afterglow", "100d12", "211722", "f4e7f0", "f080bf")
 Palette("Christmas", "0c1712", "1b2a21", "eff7f1", "d95763")
+Palette("Black & Yellow", "080808", "141414", "fffbe6", "ffd600")
 
 -- Semantic colors keep custom themes compatible with the component palette.
 for name, theme in pairs(VexUI.Themes) do
@@ -3656,7 +3657,7 @@ function UI:_BuildWindow(Config, startup)
             ButtonTRG.MouseButton1Click:Connect(function()
                 if Button.Locked then return end
                 spawn(function() pcall(Button.Callback) end)
-                NotifyAction(Button.Title, "Activated")
+                if Config.Notify ~= false then NotifyAction(Button.Title, "Activated") end
                 Utility:TweenObject(ButtonFrame, {BackgroundTransparency = 1}, 0.1)
                 wait(0.1)
                 Utility:TweenObject(ButtonFrame, {BackgroundTransparency = 1}, 0.1)
@@ -5666,7 +5667,7 @@ function UI:_BuildWindow(Config, startup)
         end)
         Fit()
     end
-    local choices = {"Dark", "Midnight", "Mocha", "Crimson", "Afterglow", "Christmas"}
+    local choices = {"Dark", "Midnight", "Mocha", "Crimson", "Afterglow", "Christmas", "Black & Yellow"}
     local function OpenAppearance()
         if appearance then appearance:Destroy(); appearance = nil; return end
         appearance = VexUI:Create("TextButton", {
