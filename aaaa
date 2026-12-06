@@ -5571,8 +5571,14 @@ function UI:_BuildWindow(Config, startup)
                 Speed=kind == "snow" and math.random(24,58) or math.random(18,34),
                 Drift=math.random(-10,10), Phase=math.random() * math.pi * 2})
         end
+        local snowElapsed = 0
         snowConnection = game:GetService("RunService").RenderStepped:Connect(function(dt)
             if not snowLayer or not snowLayer.Parent then clearSnow(); return end
+            if not Main.Visible then snowElapsed = 0; return end
+            snowElapsed += dt
+            if snowElapsed < 1/30 then return end
+            dt = math.min(snowElapsed, 0.1)
+            snowElapsed = 0
             local bounds = snowLayer.AbsoluteSize
             if bounds.X <= 0 or bounds.Y <= 0 then return end
             local now = os.clock()
