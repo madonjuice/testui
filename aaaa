@@ -3171,7 +3171,7 @@ function UI:_BuildWindow(Config, startup)
             FillDirection = Enum.FillDirection.Vertical,
             VerticalAlignment = Enum.VerticalAlignment.Top,
             SortOrder = Enum.SortOrder.LayoutOrder,
-            Padding = UDim.new(0, 7)
+            Padding = UDim.new(0, 5)
         }),
         VexUI:Create("UIPadding", {
             PaddingLeft = UDim.new(0, 16),
@@ -3208,20 +3208,36 @@ function UI:_BuildWindow(Config, startup)
             Border = Config.Border or false,
             Callback = Config.Callback or function() end
         }
+        local sectionOrder=tonumber(Config.GroupOrder) or 0
+        local rowOrder=sectionOrder*100+(tonumber(Config.Order) or (#Window.TabList+1))
+        Window.NavigationSections=Window.NavigationSections or {}
+        if not type and Config.Group and not Window.NavigationSections[Config.Group] then
+            local section=VexUI:Create("TextLabel",{
+                Name="NavSection_"..Config.Group,Parent=LeftScroll,BackgroundTransparency=1,
+                Size=UDim2.new(1,-10,0,24),LayoutOrder=sectionOrder*100,
+                Text=string.upper(Config.Group),TextSize=9,TextTransparency=0.15,
+                FontFace=Font.new("rbxasset://fonts/families/GothamSSm.json",Enum.FontWeight.Bold,Enum.FontStyle.Normal),
+                TextXAlignment=Enum.TextXAlignment.Left,ZIndex=5,
+                ThemeID={TextColor3="Muted"},
+            },{VexUI:Create("UIPadding",{PaddingLeft=UDim.new(0,10),PaddingTop=UDim.new(0,7)})})
+            Window.NavigationSections[Config.Group]=section
+        end
 
         local TabBack = VexUI:Create("Frame", {
+            Name = "NavigationTab",
             Parent = type or LeftScroll,
             AnchorPoint = Vector2.new(0, 0),
             Position = UDim2.new(0, 0, 0, 0),
             AutomaticSize = "None",
             BorderColor3 = Color3.new(0, 0, 0),
             BackgroundTransparency = Tab.Border and 0.6 or 1,
-            Size = UDim2.new(0, Window.SideBarWidth - (type and 38 or 26), 0, UserInputService.TouchEnabled and 44 or 32),
+            Size = UDim2.new(0, Window.SideBarWidth - (type and 38 or 26), 0, UserInputService.TouchEnabled and 44 or 36),
+            LayoutOrder = rowOrder,
             BackgroundColor3 = Color3.fromRGB(0, 0, 0),
             BorderSizePixel = 0,
             ZIndex = 4,
             ThemeID = {
-                BackgroundColor3 = "GlassPanel"
+                BackgroundColor3 = "Accent"
             }
         },{
             VexUI:Create("TextButton", {
@@ -3236,7 +3252,7 @@ function UI:_BuildWindow(Config, startup)
                 ZIndex = 6,
             }),
             VexUI:Create("UICorner", {
-                CornerRadius = UDim.new(0, 6),
+                CornerRadius = UDim.new(0, 10),
             }),
             VexUI:Create("UIStroke", {
                 Color = Color3.fromRGB(255, 255, 255),
@@ -3274,7 +3290,7 @@ function UI:_BuildWindow(Config, startup)
             }
         }, {
             VexUI:Create("UIPadding", {
-                PaddingLeft = UDim.new(0,16),
+                PaddingLeft = UDim.new(0,14),
                 PaddingRight = UDim.new(0,8)
             })
         })
@@ -3284,9 +3300,9 @@ function UI:_BuildWindow(Config, startup)
                 AnchorPoint = Vector2.new(0, 0.5),
                 Image = GetIcon(Tab.Icon),
                 BackgroundTransparency = 1,
-                Position = UDim2.new(0, 10, 0.5, 0),
+                Position = UDim2.new(0, 12, 0.5, 0),
                 BorderColor3 = Color3.new(0, 0, 0),
-                Size = UDim2.new(0, 14, 0, 14),
+                Size = UDim2.new(0, 16, 0, 16),
                 BorderSizePixel = 0,
                 ZIndex = 5,
                 Parent = TabBack,
@@ -3294,7 +3310,7 @@ function UI:_BuildWindow(Config, startup)
                     ImageColor3 = "Tab.IconColor|IconColor"
                 }
             })
-            TabTitle.UIPadding.PaddingLeft = UDim.new(0,32)
+            TabTitle.UIPadding.PaddingLeft = UDim.new(0,36)
         end
         TabBack.BackgroundTransparency = 1
         TabTitle.TextTransparency = 0.3
@@ -3302,6 +3318,29 @@ function UI:_BuildWindow(Config, startup)
         if TabIcon then
             TabIcon.ImageTransparency = 0.3
         end
+        local activeIndicator=VexUI:Create("Frame",{
+            Name="ActiveIndicator",Parent=TabBack,AnchorPoint=Vector2.new(0,0.5),
+            Position=UDim2.new(0,4,0.5,0),Size=UDim2.fromOffset(3,16),
+            BorderSizePixel=0,ZIndex=5,Visible=false,ThemeID={BackgroundColor3="Accent"},
+        },{VexUI:Create("UICorner",{CornerRadius=UDim.new(0,2)})})
+        Tab.Selected=false
+        Tab.Hovered=false
+        function Tab.RenderNavigation(selected)
+            if selected~=nil then Tab.Selected=selected end
+            activeIndicator.Visible=Tab.Selected
+            Utility:TweenObject(TabBack,{BackgroundTransparency=Tab.Selected and 0.86 or Tab.Hovered and 0.95 or 1},0.12)
+            Utility:TweenObject(TabBack.UIStroke,{Transparency=Tab.Selected and 0.78 or Tab.Hovered and 0.92 or 1},0.12)
+            VexUI:AddThemeObject(TabBack.UIStroke,{Color=Tab.Selected and "Accent" or "Outline"})
+            VexUI:AddThemeObject(TabTitle,{TextColor3=Tab.Selected and "Text" or "Muted"})
+            Utility:TweenObject(TabTitle,{TextTransparency=Tab.Selected and 0 or Tab.Hovered and 0 or 0.12},0.12)
+            if TabIcon then
+                VexUI:AddThemeObject(TabIcon,{ImageColor3=Tab.Selected and "Accent" or "IconColor"})
+                Utility:TweenObject(TabIcon,{ImageTransparency=Tab.Selected and 0 or Tab.Hovered and 0.1 or 0.35},0.12)
+            end
+        end
+        TabBack.TextButton.MouseEnter:Connect(function()Tab.Hovered=true;Tab.RenderNavigation()end)
+        TabBack.TextButton.MouseLeave:Connect(function()Tab.Hovered=false;Tab.RenderNavigation()end)
+        Tab.RenderNavigation(false)
         
         local ElementFrame = VexUI:Create("Frame", {
             Parent = ElementFolder,
@@ -3363,28 +3402,11 @@ function UI:_BuildWindow(Config, startup)
             Window.ActiveElementFrame = ElementFrame
             Utility:TweenObject(ElementFrame, {Size = UDim2.new(0, Window.Size.X.Offset-Window.SideBarWidth-8, 0, Window.Size.Y.Offset - Window.Topbar.Height-20 - (Tags > 0 and 37 or 0))}, 0.15)
             Utility:TweenObject(ElementFrame, {BackgroundTransparency = 1}, 0.2)
-            for _, v in next, Window.Tabs do
-                Utility:TweenObject(v, {BackgroundTransparency = 1}, 0.2)
-                for _, obj in ipairs(v:GetChildren()) do
-                    if obj:IsA("TextLabel") then
-                        obj.Text = obj.Text:gsub("^│ ", "")
-                        VexUI:AddThemeObject(obj, {TextColor3 = "Tab.Text|Text"})
-                        Utility:TweenObject(obj, {TextTransparency = 0.5}, 0.2)
-                    elseif obj:IsA("UIStroke") then
-                        Utility:TweenObject(obj, {Transparency = 1}, 0.2)
-                    elseif obj:IsA("ImageLabel") then
-                        Utility:TweenObject(obj, {ImageTransparency = 0.5}, 0.2)
-                    end
-                end
+            for _,entry in ipairs(Window.TabList) do
+                if entry.RenderNavigation then entry.RenderNavigation(false) end
             end
-            Utility:TweenObject(TabBack, {BackgroundTransparency = 0.88}, 0.18)
-            Utility:TweenObject(TabBack.UIStroke, {Transparency = 1}, 0.2)
-            TabTitle.Text = "│ " .. TabTitle.Text
-            VexUI:AddThemeObject(TabTitle, {TextColor3 = "Text"})
-            Utility:TweenObject(TabTitle, {TextTransparency = 0}, 0.2)
-            if TabIcon then
-                Utility:TweenObject(TabIcon, {ImageTransparency = 0}, 0.2)
-            end
+            Tab.RenderNavigation(true)
+            Window.ActiveTab=Tab
             Tab.Callback()
         end
 
