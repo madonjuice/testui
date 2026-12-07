@@ -3318,16 +3318,11 @@ function UI:_BuildWindow(Config, startup)
         if TabIcon then
             TabIcon.ImageTransparency = 0.3
         end
-        local activeIndicator=VexUI:Create("Frame",{
-            Name="ActiveIndicator",Parent=TabBack,AnchorPoint=Vector2.new(0,0.5),
-            Position=UDim2.new(0,4,0.5,0),Size=UDim2.fromOffset(3,16),
-            BorderSizePixel=0,ZIndex=5,Visible=false,ThemeID={BackgroundColor3="Accent"},
-        },{VexUI:Create("UICorner",{CornerRadius=UDim.new(0,2)})})
         Tab.Selected=false
         Tab.Hovered=false
         function Tab.RenderNavigation(selected)
             if selected~=nil then Tab.Selected=selected end
-            activeIndicator.Visible=Tab.Selected
+            TabTitle.Text=Tab.Selected and ("│ "..Tab.Title) or Tab.Title
             Utility:TweenObject(TabBack,{BackgroundTransparency=Tab.Selected and 0.86 or Tab.Hovered and 0.95 or 1},0.12)
             Utility:TweenObject(TabBack.UIStroke,{Transparency=Tab.Selected and 0.78 or Tab.Hovered and 0.92 or 1},0.12)
             VexUI:AddThemeObject(TabBack.UIStroke,{Color=Tab.Selected and "Accent" or "Outline"})
