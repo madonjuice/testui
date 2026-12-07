@@ -3568,6 +3568,11 @@ function UI:_BuildWindow(Config, startup)
             function Paragraph:SetTitle(Text)
                 Title.SetText(Text)
             end
+            function Paragraph:SetDesc(value)
+                self.Desc = value
+                Desc.Visible = value ~= nil and tostring(value) ~= ""
+                Desc.SetText(value == nil and "" or tostring(value))
+            end
             function Paragraph:SetThumbnail(v)
                 if Paragraph.Thumbnail then Paragraph.Thumbnail.Image = v else warn("Thumbnail Not Found In Paragraph!") end
             end
