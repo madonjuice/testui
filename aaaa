@@ -698,12 +698,31 @@ VexUI.CustomIcons["circle-alert"] = VexUI.CustomIcons["ui-alert"]
 VexUI.CustomIcons["at-sign"] = VexUI.CustomIcons["ui-at-sign-demo"]
 
 local IconsV2
+local iconsAttempted = false
 local function LoadIcons()
-    if IconsV2 then return end
+    if IconsV2 then return true end
+    if iconsAttempted then return false end
+    iconsAttempted = true
     local finished, success, result = false, false, nil
     task.spawn(function()
         success, result = pcall(function()
-            return loadstring(game:HttpGetAsync("https://raw.githubusercontent.com/Footagesus/Icons/main/Main-v2.lua"))()
+            local url = "https://raw.githubusercontent.com/Footagesus/Icons/main/Main-v2.lua"
+            local ok, source = pcall(function() return game:HttpGet(url) end)
+            if not ok or type(source) ~= "string" or source == "" then
+                local send = request or http_request or (syn and syn.request)
+                if type(send) ~= "function" then return nil end
+                local response = send({Url=url, Method="GET"})
+                if type(response) ~= "table" or (response.StatusCode and response.StatusCode ~= 200) then return nil end
+                source = response.Body
+            end
+            if type(source) ~= "string" or source == "" then return nil end
+            local chunk = loadstring(source)
+            if type(chunk) ~= "function" then return nil end
+            local library = chunk()
+            if type(library) ~= "table" or type(library.SetIconsType) ~= "function"
+                or type(library.GetIcon) ~= "function" then return nil end
+            library.SetIconsType("lucide")
+            return library
         end)
         finished = true
     end)
@@ -711,10 +730,9 @@ local function LoadIcons()
     while not finished and os.clock() < deadline do
         game:GetService("RunService").Heartbeat:Wait()
     end
-    if not finished then error("Icon library download timed out", 0) end
-    if not success then error(result, 0) end
-    result.SetIconsType("lucide")
+    if not finished or not success or not result then return false end
     IconsV2 = result
+    return true
 end
 
 local function GetIcon(icon)
@@ -724,7 +742,9 @@ local function GetIcon(icon)
     if icon:find("rbxassetid://", 1, true) then
         return icon
     end
-    LoadIcons()
+    if not LoadIcons() then
+        return "rbxassetid://" .. VexUI.CustomIcons["ui-button-control"]
+    end
 
     if icon:find(":") then
         local pack, name = icon:match("([^:]+):(.+)")
