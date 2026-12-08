@@ -5117,14 +5117,14 @@ function UI:_BuildWindow(Config, startup)
                 local onRight = GroupGridCount % 2 == 0
                 GroupFrame = VexUI:Create("Frame", {
                     Name = Config.Title .. "Group", Parent = GroupGridRow,
-                    BackgroundTransparency = 0,
+                    BackgroundTransparency = 0.38,
                     Position = UDim2.new(onRight and 0.5 or 0, onRight and 6 or 0, 0, 0),
                     AutomaticSize = Enum.AutomaticSize.Y,
                     Size = UDim2.new(0.5, -6, 0, 0), BorderSizePixel = 0, ZIndex = 15,
                     ThemeID = {BackgroundColor3 = "GlassPanel"},
                 }, {
                     VexUI:Create("UICorner", {CornerRadius = UDim.new(0, 10)}),
-                    VexUI:Create("UIGradient", {Rotation = 90, Transparency = NumberSequence.new(0)}),
+                    VexUI:Create("UIGradient", {Rotation = 90, Transparency = NumberSequence.new(0.04, 0.38)}),
                     VexUI:Create("UIStroke", {ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
                         Color = UI.Theme.Outline, Transparency = 0.76, Thickness = 1,
                         ThemeID = {Color = "GlassEdge"}}),
