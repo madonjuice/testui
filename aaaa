@@ -3212,15 +3212,38 @@ function UI:_BuildWindow(Config, startup)
         local rowOrder=sectionOrder*100+(tonumber(Config.Order) or (#Window.TabList+1))
         Window.NavigationSections=Window.NavigationSections or {}
         if not type and Config.Group and not Window.NavigationSections[Config.Group] then
-            local section=VexUI:Create("TextLabel",{
+            local section=VexUI:Create("TextButton",{
                 Name="NavSection_"..Config.Group,Parent=LeftScroll,BackgroundTransparency=1,
+                AutoButtonColor=false,
                 Size=UDim2.new(1,-10,0,24),LayoutOrder=sectionOrder*100,
                 Text=string.upper(Config.Group),TextSize=9,TextTransparency=0.15,
                 FontFace=Font.new("rbxasset://fonts/families/GothamSSm.json",Enum.FontWeight.Bold,Enum.FontStyle.Normal),
                 TextXAlignment=Enum.TextXAlignment.Left,ZIndex=5,
                 ThemeID={TextColor3="Muted"},
             },{VexUI:Create("UIPadding",{PaddingLeft=UDim.new(0,10),PaddingTop=UDim.new(0,7)})})
-            Window.NavigationSections[Config.Group]=section
+            local state={Header=section,Expanded=true,Rows={}}
+            Window.NavigationSections[Config.Group]=state
+            local arrow=VexUI:Create("TextLabel",{
+                Name="DropdownArrow",Parent=section,BackgroundTransparency=1,
+                AnchorPoint=Vector2.new(1,0.5),Position=UDim2.new(1,-2,0.5,0),
+                Size=UDim2.fromOffset(12,12),Text="⌄",TextSize=14,ZIndex=6,
+                ThemeID={TextColor3="Muted"},
+            })
+            function state:SetExpanded(expanded)
+                self.Expanded=expanded
+                arrow.Text=expanded and "⌄" or "›"
+                for _,row in ipairs(self.Rows) do row.Visible=expanded end
+            end
+            section.Activated:Connect(function()state:SetExpanded(not state.Expanded)end)
+            if Config.GroupIcon then
+                section.UIPadding.PaddingLeft=UDim.new(0,27)
+                VexUI:Create("ImageLabel",{
+                    Name="SectionIcon",Parent=section,BackgroundTransparency=1,
+                    AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,-17,0.5,0),
+                    Size=UDim2.fromOffset(12,12),Image=GetIcon(Config.GroupIcon),
+                    ImageTransparency=0.1,ZIndex=5,ThemeID={ImageColor3="Muted"},
+                })
+            end
         end
 
         local TabBack = VexUI:Create("Frame", {
@@ -3268,6 +3291,11 @@ function UI:_BuildWindow(Config, startup)
                 PaddingTop = UDim.new(0, 5),
             })
         })
+        if not type and Config.Group then
+            local section=Window.NavigationSections[Config.Group]
+            table.insert(section.Rows,TabBack)
+            TabBack.Visible=section.Expanded
+        end
         local TabTitle = VexUI:Create("TextLabel", {
             Parent = TabBack,
             BackgroundTransparency = 1,
@@ -3386,6 +3414,9 @@ function UI:_BuildWindow(Config, startup)
 
         
        local function SelectTab()
+            if not type and Config.Group then
+                Window.NavigationSections[Config.Group]:SetExpanded(true)
+            end
             for i, v in next, ElementFolder:GetChildren() do
                 if v:IsA("GuiObject") then
                     v.Visible = false
