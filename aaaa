@@ -3367,11 +3367,26 @@ function UI:_BuildWindow(Config, startup)
         end
         Tab.Selected=false
         Tab.Hovered=false
+        if Config.SidebarHome then
+            TabBack.Size=UDim2.new(1,-10,0,38)
+            TabBack.UICorner.CornerRadius=UDim.new(0,9)
+            VexUI:AddThemeObject(TabBack,{BackgroundColor3="Text"})
+            TabTitle.TextSize=12
+            TabTitle.FontFace=Font.new("rbxasset://fonts/families/GothamSSm.json",Enum.FontWeight.SemiBold,Enum.FontStyle.Normal)
+            TabTitle.UIPadding.PaddingLeft=UDim.new(0,32)
+            if TabIcon then TabIcon.Size=UDim2.fromOffset(14,14);TabIcon.Position=UDim2.new(0,10,0.5,0) end
+            Tab.HomeIndicator=VexUI:Create("Frame",{
+                Parent=TabBack,AnchorPoint=Vector2.new(1,0.5),Position=UDim2.new(1,-12,0.5,0),
+                Size=UDim2.fromOffset(2,12),BorderSizePixel=0,ZIndex=5,Visible=false,
+                BackgroundColor3=Color3.fromRGB(255,255,255),
+            },{VexUI:Create("UICorner",{CornerRadius=UDim.new(1,0)})})
+        end
         function Tab.RenderNavigation(selected)
             if selected~=nil then Tab.Selected=selected end
-            TabTitle.Text=Tab.Selected and ("│ "..Tab.Title) or Tab.Title
-            Utility:TweenObject(TabBack,{BackgroundTransparency=Tab.Selected and 0.86 or Tab.Hovered and 0.95 or 1},0.12)
-            Utility:TweenObject(TabBack.UIStroke,{Transparency=Tab.Selected and 0.78 or Tab.Hovered and 0.92 or 1},0.12)
+            TabTitle.Text=Tab.Selected and not Config.SidebarHome and ("│ "..Tab.Title) or Tab.Title
+            if Tab.HomeIndicator then Tab.HomeIndicator.Visible=Tab.Selected end
+            Utility:TweenObject(TabBack,{BackgroundTransparency=Config.SidebarHome and (Tab.Hovered and 0.9 or Tab.Selected and 0.94 or 0.97) or (Tab.Selected and 0.86 or Tab.Hovered and 0.95 or 1)},0.12)
+            Utility:TweenObject(TabBack.UIStroke,{Transparency=Config.SidebarHome and (Tab.Hovered and 0.65 or Tab.Selected and 0.75 or 0.9) or (Tab.Selected and 0.78 or Tab.Hovered and 0.92 or 1)},0.12)
             VexUI:AddThemeObject(TabBack.UIStroke,{Color=Tab.Selected and "Accent" or "Outline"})
             VexUI:AddThemeObject(TabTitle,{TextColor3=Tab.Selected and "Text" or "Muted"})
             Utility:TweenObject(TabTitle,{TextTransparency=Tab.Selected and 0 or Tab.Hovered and 0 or 0.12},0.12)
