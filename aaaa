@@ -584,7 +584,7 @@ function Utility:ElText(parent, title, desc, scope)
         TextWrapped = true,
         TextXAlignment = Enum.TextXAlignment.Left,
         ThemeID = { TextColor3 = Utility:T(scope, "Text", "Text") }
-    }, { Utility:Padding({ left = 14, right = 8, top = 2, bottom = 2 }) })
+    }, { Utility:Padding({ left = 12, right = 8, top = 0, bottom = 0 }) })
     Title.Position = UDim2.new(0, 0, 0, 0)
 
     local Desc = Text(parent, desc, {
@@ -600,7 +600,7 @@ function Utility:ElText(parent, title, desc, scope)
         TextXAlignment = Enum.TextXAlignment.Left,
         Visible = desc ~= nil,
         ThemeID = { TextColor3 = Utility:T(scope, "Description", "Muted") }
-    }, { Utility:Padding({ left = 14, right = 8, top = 2, bottom = 2 }) })
+    }, { Utility:Padding({ left = 12, right = 8, top = 0, bottom = 0 }) })
 
     return Title, Desc
 end
@@ -4370,12 +4370,21 @@ function UI:_BuildWindow(Config, startup)
             -- right-hand value selector instead of placing it over the title.
             do
                 local column = DropFrame.Frame
-                column.Position = UDim2.new(0, 0, 0, 4)
+                column.Position = UDim2.new(0, 12, 0, 8)
                 column.Size = UDim2.new(1, -140, 0, 0)
                 column.AutomaticSize = Enum.AutomaticSize.Y
                 column.ClipsDescendants = false
                 local padding = column:FindFirstChildOfClass("UIPadding")
                 if padding then padding.PaddingTop = UDim.new(0, 0) end
+                -- The column supplies the inset for both labels.
+                for _, label in ipairs({Title.Frame, Desc.Frame}) do
+                    local inset = label:FindFirstChildOfClass("UIPadding")
+                    if inset then
+                        inset.PaddingLeft = UDim.new(0, 0)
+                        inset.PaddingTop = UDim.new(0, 0)
+                        inset.PaddingBottom = UDim.new(0, 0)
+                    end
+                end
                 Title.Frame.Size = UDim2.new(1, 0, 0, Title.Frame.TextSize + 6)
                 Desc.Frame.Parent = column
                 Desc.Frame.Position = UDim2.new()
@@ -4385,7 +4394,7 @@ function UI:_BuildWindow(Config, startup)
                 local function fitDropdownText()
                     local scale = math.max(0.05, Main.UIScale.Scale)
                     DropFrame.Size = UDim2.new(1, 0, 0,
-                        math.max(UserInputService.TouchEnabled and 44 or 32, math.ceil(column.AbsoluteSize.Y / scale) + 8))
+                        math.max(UserInputService.TouchEnabled and 44 or 32, math.ceil(column.AbsoluteSize.Y / scale) + 16))
                 end
                 column:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitDropdownText)
                 Main.UIScale:GetPropertyChangedSignal("Scale"):Connect(fitDropdownText)
